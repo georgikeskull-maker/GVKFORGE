@@ -29,10 +29,6 @@
       background: linear-gradient(115deg, transparent 38%, rgba(255,226,190,.42) 50%, transparent 62%) 50% 0 / 260% 100% no-repeat;
       mix-blend-mode: soft-light; -webkit-mask: url("assets/logo/gvkforge-round-logo.png") center / 100% 100% no-repeat;
               mask: url("assets/logo/gvkforge-round-logo.png") center / 100% 100% no-repeat; }
-    .blueprint { position: absolute; left: 50%; top: 50%; width: 118%; height: 118%; transform: translate(-50%, -50%); z-index: 0; pointer-events: none; }
-    .blueprint path, .blueprint circle { fill: none; stroke: var(--copper); stroke-width: 1; opacity: .35; vector-effect: non-scaling-stroke; }
-    .title { position: fixed; top: 4vh; left: 5vw; z-index: 2; margin: 0; font-size: clamp(.95rem, 1.5vw, 1.2rem); font-weight: 500;
-      letter-spacing: .08em; color: var(--text); opacity: .85; }
     .details { position: fixed; right: 5vw; bottom: 4vh; z-index: 2; margin: 0; text-align: right; font-size: .85rem; line-height: 1.6; color: var(--muted); }
     #card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6vh 6vw; z-index: 3; }
     #card:target, #card.open { display: flex; }
@@ -54,12 +50,9 @@
       @keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
       @keyframes breathe { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(217,130,69,.22)); }
                            50%     { transform: scale(1.02); filter: drop-shadow(0 0 18px rgba(217,130,69,.40)); } }
-      .blueprint path, .blueprint circle { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: trace 12s ease-in-out infinite alternate; }
-      @keyframes trace { to { stroke-dashoffset: 0; } }
       #card.open .sheet, #card:target .sheet { animation: fadeUp .5s ease-out; }
       @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     }
-    @media (max-width: 640px) { .details { display: none; } .title { font-size: .9rem; } }
   </style>
 </head>
 <body>
@@ -71,18 +64,11 @@
   <canvas id="mesh" aria-hidden="true"></canvas>
 
   <main id="splash" role="button" tabindex="0" aria-label="Ava visiitkaart">
-    <svg class="blueprint" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="96"/>
-      <circle cx="100" cy="100" r="74"/>
-      <circle cx="100" cy="100" r="52"/>
-      <path d="M4 100 H196 M100 4 V196 M26 26 L174 174 M174 26 L26 174"/>
-    </svg>
     <div class="emblem-wrap">
       <img src="assets/logo/gvkforge-round-logo.png" alt="GVKFORGE — medaljon" width="1196" height="1196" decoding="async">
     </div>
   </main>
 
-  <p class="title">Inseneeria eritellimusel</p>
 
   <section id="card" aria-labelledby="card-title">
     <div class="sheet">
