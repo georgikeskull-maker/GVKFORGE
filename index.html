@@ -41,6 +41,9 @@
         linear-gradient(115deg, transparent 46%, rgba(255,205,150,.85) 49.4%, rgba(255,238,212,.75) 50.2%, rgba(255,205,150,.5) 51%, transparent 54%) 50% 0 / 280% 100% no-repeat,
         linear-gradient(115deg, transparent 40%, rgba(220,130,70,.45) 50%, transparent 60%) 50% 0 / 240% 100% no-repeat; }
 
+    /* Анимированная сетка: слой с той же геометрией, что была в баннере, в левом нижнем углу сцены */
+    .mesh-layer { position: absolute; left: 0; top: 19.97%; width: 40%; height: 80.03%; pointer-events: none; }
+
     /* Портрет: верхняя и нижняя тёмные зоны вдвое ниже и мягче; эмблема чуть меньше, кольцо с ровными полями */
     @media (max-aspect-ratio: 4/5), (max-width: 768px) and (orientation: portrait) {
       /* фон над и под кольцом — не чёрный, а тёмно-сланцевый, переходит плавно к краю */
@@ -95,6 +98,7 @@
   <main id="splash" role="button" tabindex="0" aria-label="Ava visiitkaart">
     <div class="hero-art">
       <img src="assets/banner/gvkforge-banner-4k.png" alt="GVKFORGE — medaljon" decoding="async" fetchpriority="high">
+      <canvas class="mesh-layer" id="mesh-layer" width="1536" height="1715" aria-hidden="true"></canvas>
       <div class="sheen" aria-hidden="true"></div>
     </div>
     <div class="hero-vignette" aria-hidden="true"></div>
@@ -133,6 +137,35 @@
       card.querySelector('[data-back]').addEventListener('click', showSplash);
       card.addEventListener('keydown', function (e) { if (e.code === 'Escape') showSplash(); });
       sync();
+    })();
+
+    /* Волновая анимация сетки: слой рисуется полосами, каждая полоса смещается по синусоиде, бегущей по высоте */
+    (function () {
+      var cv = document.getElementById('mesh-layer');
+      if (!cv || !cv.getContext) return;
+      var ctx = cv.getContext('2d');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var img = new Image();
+      var STRIP = 3, AMP = 9;
+      img.onload = function () {
+        var W = cv.width, H = cv.height;
+        function frame(t) {
+          ctx.clearRect(0, 0, W, H);
+          if (reduce) { ctx.drawImage(img, 0, 0); return; }
+          for (var y = 0; y < H; y += STRIP) {
+            // бегущая волна: фаза зависит от высоты, плавно затухает к верху слоя
+            var fade = 0.35 + 0.65 * (y / H);
+            var dx = AMP * fade * Math.sin(y * 0.0062 - t * 0.0009);
+            ctx.drawImage(img, 0, y, W, STRIP, dx, y, W, STRIP);
+          }
+        }
+        function loop(t) {
+          if (document.getElementById('card').classList.contains('open')) { requestAnimationFrame(loop); return; }
+          frame(t); requestAnimationFrame(loop);
+        }
+        if (reduce) frame(0); else requestAnimationFrame(loop);
+      };
+      img.src = 'assets/banner/gvkforge-mesh-layer.png';
     })();
   </script>
 </body>
