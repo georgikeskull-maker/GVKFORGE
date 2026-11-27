@@ -52,6 +52,13 @@
         rgba(14,20,27,0) 62%, rgba(14,20,27,.18) 78%, rgba(14,20,27,.34) 90%, rgba(12,16,22,.5) 100%); }
     }
 
+    /* Компактная альбомная ориентация (телефон лёжа): кольцо ≈ 78 % высоты экрана, целиком в кадре с полями сверху и снизу */
+    @media (orientation: landscape) and (max-height: 600px) {
+      .hero-art { width: min(max(100vw, calc(100dvh * 1.7917)), calc(100dvh * 1.84));
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+                mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%); }
+    }
+
     #card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6vh 6vw; z-index: 3; }
     #card:target, #card.open { display: flex; }
     #card .sheet { width: min(640px, 100%); padding: 3rem 2.6rem; background: rgba(12,16,21,.82); border: 1px solid #243041;
