@@ -1,0 +1,6 @@
+# локальные секреты: не коммитить
+.secrets/
+.env
+.env.*
+!.env.example
+*.key
