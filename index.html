@@ -14,36 +14,41 @@
   })(window,document,'script','dataLayer','GTM-P9LDCH98');</script>
   <!-- End Google Tag Manager -->
   <style>
-    :root { --bg-edge: #06080a; --bg-mid: #151c24; --accent: #ff6a00; --copper: #d98245; --text: #e8ecf1; --muted: #8a94a3; }
+    :root { --bg-edge: #050608; --bg-mid: #121921; --accent: #ff6a00; --copper: #d98245; --text: #e8ecf1; --muted: #8a94a3; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #050506; color: var(--text);
+    html, body { margin: 0; height: 100%; background: #050608; color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
 
-    /* Сплэш: полноэкранная сцена без рамки */
+    /* Сплэш: полноэкранный фон без рамки, градиент от графита в центре к тёмному краю */
     #splash { position: fixed; inset: 0; min-height: 100vh; min-height: 100dvh; overflow: hidden; cursor: pointer; outline: none; z-index: 1;
-      background: radial-gradient(ellipse 75% 75% at 50% 47%, #121921 0%, #0a0f14 45%, #050608 100%); }
+      background: radial-gradient(ellipse 75% 75% at 50% 50%, var(--bg-mid) 0%, #0a0f14 48%, var(--bg-edge) 100%); }
     #splash:focus, #splash:focus-visible { outline: none; box-shadow: none; }
-    /* Сцена с пропорцией исходника 3840:2143; на десктопе эмблема чуть крупнее экрана (cover) */
-    .hero-art { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: max(106vw, calc(100dvh * 1.7917 * 1.06)); aspect-ratio: 3840 / 2143; }
+
+    /* Сцена 3840:2143. Центр кольца в баннере ≈ 52,1 % × 47,5 %: сдвигаем так, чтобы эта точка была в центре экрана */
+    .hero-art { position: absolute; left: 50%; top: 50%; transform: translate(-52.1%, -47.5%);
+      width: max(110vw, calc(100dvh * 1.7917 * 1.06)); aspect-ratio: 3840 / 2143; }
     .hero-art img { width: 100%; height: 100%; display: block; }
-    /* Виньетка: тёмная медь по краям, графит в центре — плавный переход без рамки */
+
+    /* Виньетка: тёмная медь по краям, графит в центре */
     .hero-vignette { position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(ellipse 75% 75% at 50% 47%,
-        rgba(5,6,8,0) 38%, rgba(9,7,6,.14) 52%, rgba(14,9,6,.30) 64%, rgba(18,11,7,.52) 76%, rgba(10,6,4,.78) 88%, rgba(4,3,3,.95) 100%); }
-    /* Блик меди по кольцу эмблемы (центр ≈ 52,1 % × 47,5 %, диаметр ≈ 43,4 % ширины сцены) */
+      background: radial-gradient(ellipse 75% 75% at 50% 50%,
+        rgba(5,6,8,0) 40%, rgba(9,7,6,.12) 54%, rgba(14,9,6,.28) 66%, rgba(18,11,7,.5) 78%, rgba(10,6,4,.78) 89%, rgba(4,3,3,.95) 100%); }
+
+    /* Блик меди по кольцу эмблемы (круг по центру сцены) */
     .sheen { position: absolute; left: 52.1%; top: 47.5%; width: 43.4%; aspect-ratio: 1; transform: translate(-50%, -50%);
       border-radius: 50%; pointer-events: none; mix-blend-mode: overlay; opacity: .85;
       background:
         linear-gradient(115deg, transparent 40%, rgba(232,140,80,.75) 49%, rgba(255,186,120,.5) 51%, transparent 60%) 50% 0 / 260% 100% no-repeat,
         linear-gradient(115deg, transparent 44%, rgba(200,110,55,.4) 50%, transparent 56%) 50% 0 / 220% 100% no-repeat; }
-    /* Сетка из треугольников: только в левом нижнем углу, над баннером, не перекрывает эмблему */
+
+    /* Треугольная сетка: canvas над фоном, рисует только левый нижний угол */
     #mesh { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 
-    /* Портрет и узкие экраны: эмблема во всю ширину, кольцо целиком в кадре, без обрезки по бокам */
+    /* Портрет и узкие экраны: эмблема на всю ширину; верх и низ баннера растворяются в фоне */
     @media (max-aspect-ratio: 4/5), (max-width: 768px) {
-      .hero-art { width: 212vw; height: auto; }
-      .hero-art img { height: auto; }
+      .hero-art { width: 212vw;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%); }
     }
 
     #card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6vh 6vw; z-index: 3; }
@@ -63,8 +68,8 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .hero-art { animation: breathe 5.5s ease-in-out infinite; }
-      @keyframes breathe { 0%,100% { transform: translate(-50%, -50%) scale(1); }
-                           50%     { transform: translate(-50%, -50%) scale(1.012); } }
+      @keyframes breathe { 0%,100% { transform: translate(-52.1%, -47.5%) scale(1); }
+                           50%     { transform: translate(-52.1%, -47.5%) scale(1.012); } }
       .sheen { animation: sheen 6s linear infinite; }
       @keyframes sheen { from { background-position: 150% 0, 150% 0; } to { background-position: -50% 0, -50% 0; } }
       #card.open .sheet, #card:target .sheet { animation: fadeUp .5s ease-out; }
@@ -102,6 +107,7 @@
     (function () {
       var splash = document.getElementById('splash');
       var card = document.getElementById('card');
+      var c = document.getElementById('mesh'), ctx = c.getContext('2d');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function showCard() { location.hash = 'card'; }
@@ -121,44 +127,51 @@
       card.querySelector('[data-back]').addEventListener('click', showSplash);
       card.addEventListener('keydown', function (e) { if (e.code === 'Escape') showSplash(); });
 
-      /* Треугольная сетка в левом нижнем углу: узлы дрейфуют плавно, только в зоне x < 30 % и y > 58 % —
-         вне кольца эмблемы; без копий баннера */
-      var c = document.getElementById('mesh'), ctx = c.getContext('2d');
-      var nodes = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      for (var i = 0; i < 22; i++) {
-        nodes.push({ x: 0.01 + rnd() * 0.28, y: 0.60 + rnd() * 0.38,
-                     ax: 0.006 + rnd() * 0.008, ay: 0.005 + rnd() * 0.007,
-                     fx: 0.05 + rnd() * 0.06, fy: 0.04 + rnd() * 0.06, p: rnd() * 6.28 });
+      /* Треугольная сетка: регулярная решётка 6×4 с мягкой детерминированной неровностью.
+         Расположена в левом нижнем углу (x 2–26 %, y 80–98 %), ниже кольца эмблемы; без отдельных точек и кластеров */
+      var COLS = 6, ROWS = 4, X0 = 0.02, X1 = 0.26, Y0 = 0.80, Y1 = 0.98;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0;
+      var seed = 23; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      var nodes = [], edges = [];
+      for (var j = 0; j < ROWS; j++) for (var i = 0; i < COLS; i++) {
+        nodes.push({ bx: X0 + (X1 - X0) * i / (COLS - 1), by: Y0 + (Y1 - Y0) * j / (ROWS - 1),
+                     jx: (rnd() - 0.5) * 0.012, jy: (rnd() - 0.5) * 0.012,
+                     f: 0.035 + rnd() * 0.03, p: rnd() * 6.28 });
+      }
+      function id(i, j) { return j * COLS + i; }
+      for (var jj = 0; jj < ROWS; jj++) for (var ii = 0; ii < COLS; ii++) {
+        if (ii + 1 < COLS) edges.push([id(ii, jj), id(ii + 1, jj)]);
+        if (jj + 1 < ROWS) edges.push([id(ii, jj), id(ii, jj + 1)]);
+        if (ii + 1 < COLS && jj + 1 < ROWS) {
+          // диагональ чередуется, чтобы треугольники выглядели естественно
+          if ((ii + jj) % 2 === 0) edges.push([id(ii, jj), id(ii + 1, jj + 1)]);
+          else edges.push([id(ii + 1, jj), id(ii, jj + 1)]);
+        }
       }
       function resize() {
         W = c.width = Math.floor(innerWidth * dpr); H = c.height = Math.floor(innerHeight * dpr);
         c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
       }
-      function draw(t) {
+      function pos(n, t, amp) {
+        return { x: (n.bx + n.jx + Math.sin(t * n.f + n.p) * 0.005 * amp) * W,
+                 y: (n.by + n.jy + Math.cos(t * n.f * 0.8 + n.p) * 0.004 * amp) * H };
+      }
+      function draw(tms) {
         ctx.clearRect(0, 0, W, H);
-        var s = reduce ? 0 : 1, sec = t / 1000;
-        var pts = nodes.map(function (n) {
-          var dx = Math.sin(sec * n.fx + n.p) * n.ax * s + Math.sin(sec * n.fx * 0.37 + n.p * 2) * n.ax * 0.5 * s;
-          var dy = Math.cos(sec * n.fy + n.p) * n.ay * s;
-          return { x: (n.x + dx) * W, y: (n.y + dy) * H };
-        });
-        var maxD = Math.min(W, H) * 0.20;
-        ctx.lineWidth = dpr;
-        for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++) {
-          var dx2 = pts[a].x - pts[b].x, dy2 = pts[a].y - pts[b].y, d = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-          if (d < maxD) {
-            ctx.strokeStyle = 'rgba(255,106,0,' + (0.34 * (1 - d / maxD)).toFixed(3) + ')';
-            ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); ctx.stroke();
-          }
-        }
-        ctx.fillStyle = '#d98245';
-        pts.forEach(function (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.2 * dpr, 0, 6.283); ctx.fill(); });
+        var t = tms / 1000, amp = reduce ? 0 : 1;
+        var p = nodes.map(function (n) { return pos(n, t, amp); });
+        ctx.lineWidth = 1 * dpr;
+        ctx.strokeStyle = 'rgba(255,106,0,0.34)';
+        ctx.beginPath();
+        edges.forEach(function (e) { ctx.moveTo(p[e[0]].x, p[e[0]].y); ctx.lineTo(p[e[1]].x, p[e[1]].y); });
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(217,130,69,0.9)';
+        p.forEach(function (q) { ctx.beginPath(); ctx.arc(q.x, q.y, 2 * dpr, 0, 6.283); ctx.fill(); });
       }
       function loop(t) { draw(t); requestAnimationFrame(loop); }
       resize();
-      window.addEventListener('resize', function () { resize(); if (reduce) draw(0); });
       sync();
+      window.addEventListener('resize', function () { resize(); if (reduce) draw(0); });
       if (reduce) draw(0); else requestAnimationFrame(loop);
     })();
   </script>
