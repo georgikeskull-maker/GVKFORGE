@@ -19,10 +19,11 @@
     html, body { margin: 0; height: 100%; background: #050506; color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
 
-    /* Сплэш: полноэкранный баннер, без рамки и без дублей */
-    #splash { position: fixed; inset: 0; min-height: 100vh; min-height: 100dvh; overflow: hidden; cursor: pointer; outline: none; z-index: 1; }
+    /* Сплэш: полноэкранная сцена без рамки */
+    #splash { position: fixed; inset: 0; min-height: 100vh; min-height: 100dvh; overflow: hidden; cursor: pointer; outline: none; z-index: 1;
+      background: radial-gradient(ellipse 75% 75% at 50% 47%, #121921 0%, #0a0f14 45%, #050608 100%); }
     #splash:focus, #splash:focus-visible { outline: none; box-shadow: none; }
-    /* Сцена с пропорцией исходника 3840:2143; эмблема чуть крупнее экрана */
+    /* Сцена с пропорцией исходника 3840:2143; на десктопе эмблема чуть крупнее экрана (cover) */
     .hero-art { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
       width: max(106vw, calc(100dvh * 1.7917 * 1.06)); aspect-ratio: 3840 / 2143; }
     .hero-art img { width: 100%; height: 100%; display: block; }
@@ -30,12 +31,20 @@
     .hero-vignette { position: absolute; inset: 0; pointer-events: none;
       background: radial-gradient(ellipse 75% 75% at 50% 47%,
         rgba(5,6,8,0) 38%, rgba(9,7,6,.14) 52%, rgba(14,9,6,.30) 64%, rgba(18,11,7,.52) 76%, rgba(10,6,4,.78) 88%, rgba(4,3,3,.95) 100%); }
-    /* Блик меди на эмблеме и буквах: два пояса света (широкий и узкий) по кругу кольца баннера */
+    /* Блик меди по кольцу эмблемы (центр ≈ 52,1 % × 47,5 %, диаметр ≈ 43,4 % ширины сцены) */
     .sheen { position: absolute; left: 52.1%; top: 47.5%; width: 43.4%; aspect-ratio: 1; transform: translate(-50%, -50%);
       border-radius: 50%; pointer-events: none; mix-blend-mode: overlay; opacity: .85;
       background:
         linear-gradient(115deg, transparent 40%, rgba(232,140,80,.75) 49%, rgba(255,186,120,.5) 51%, transparent 60%) 50% 0 / 260% 100% no-repeat,
         linear-gradient(115deg, transparent 44%, rgba(200,110,55,.4) 50%, transparent 56%) 50% 0 / 220% 100% no-repeat; }
+    /* Сетка из треугольников: только в левом нижнем углу, над баннером, не перекрывает эмблему */
+    #mesh { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+    /* Портрет и узкие экраны: эмблема во всю ширину, кольцо целиком в кадре, без обрезки по бокам */
+    @media (max-aspect-ratio: 4/5), (max-width: 768px) {
+      .hero-art { width: 212vw; height: auto; }
+      .hero-art img { height: auto; }
+    }
 
     #card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6vh 6vw; z-index: 3; }
     #card:target, #card.open { display: flex; }
@@ -75,6 +84,7 @@
     </div>
     <div class="hero-vignette" aria-hidden="true"></div>
   </main>
+  <canvas id="mesh" aria-hidden="true"></canvas>
 
   <section id="card" aria-labelledby="card-title">
     <div class="sheet">
@@ -92,6 +102,7 @@
     (function () {
       var splash = document.getElementById('splash');
       var card = document.getElementById('card');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function showCard() { location.hash = 'card'; }
       function showSplash() { history.replaceState(null, '', location.pathname); sync(); }
@@ -99,6 +110,7 @@
         var open = location.hash === '#card';
         card.classList.toggle('open', open);
         splash.style.display = open ? 'none' : 'block';
+        c.style.display = open ? 'none' : 'block';
         if (open) { card.querySelector('a').focus(); } else { splash.focus(); }
       }
       window.addEventListener('hashchange', sync);
@@ -108,7 +120,46 @@
       });
       card.querySelector('[data-back]').addEventListener('click', showSplash);
       card.addEventListener('keydown', function (e) { if (e.code === 'Escape') showSplash(); });
+
+      /* Треугольная сетка в левом нижнем углу: узлы дрейфуют плавно, только в зоне x < 30 % и y > 58 % —
+         вне кольца эмблемы; без копий баннера */
+      var c = document.getElementById('mesh'), ctx = c.getContext('2d');
+      var nodes = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      for (var i = 0; i < 22; i++) {
+        nodes.push({ x: 0.01 + rnd() * 0.28, y: 0.60 + rnd() * 0.38,
+                     ax: 0.006 + rnd() * 0.008, ay: 0.005 + rnd() * 0.007,
+                     fx: 0.05 + rnd() * 0.06, fy: 0.04 + rnd() * 0.06, p: rnd() * 6.28 });
+      }
+      function resize() {
+        W = c.width = Math.floor(innerWidth * dpr); H = c.height = Math.floor(innerHeight * dpr);
+        c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+      }
+      function draw(t) {
+        ctx.clearRect(0, 0, W, H);
+        var s = reduce ? 0 : 1, sec = t / 1000;
+        var pts = nodes.map(function (n) {
+          var dx = Math.sin(sec * n.fx + n.p) * n.ax * s + Math.sin(sec * n.fx * 0.37 + n.p * 2) * n.ax * 0.5 * s;
+          var dy = Math.cos(sec * n.fy + n.p) * n.ay * s;
+          return { x: (n.x + dx) * W, y: (n.y + dy) * H };
+        });
+        var maxD = Math.min(W, H) * 0.20;
+        ctx.lineWidth = dpr;
+        for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++) {
+          var dx2 = pts[a].x - pts[b].x, dy2 = pts[a].y - pts[b].y, d = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+          if (d < maxD) {
+            ctx.strokeStyle = 'rgba(255,106,0,' + (0.34 * (1 - d / maxD)).toFixed(3) + ')';
+            ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = '#d98245';
+        pts.forEach(function (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.2 * dpr, 0, 6.283); ctx.fill(); });
+      }
+      function loop(t) { draw(t); requestAnimationFrame(loop); }
+      resize();
+      window.addEventListener('resize', function () { resize(); if (reduce) draw(0); });
       sync();
+      if (reduce) draw(0); else requestAnimationFrame(loop);
     })();
   </script>
 </body>
