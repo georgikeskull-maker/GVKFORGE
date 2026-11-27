@@ -34,28 +34,20 @@
       background: radial-gradient(ellipse 75% 75% at 50% 50%,
         rgba(5,6,8,0) 40%, rgba(9,7,6,.12) 54%, rgba(14,9,6,.28) 66%, rgba(18,11,7,.5) 78%, rgba(10,6,4,.78) 89%, rgba(4,3,3,.95) 100%); }
 
-    /* Блик меди по кольцу эмблемы (круг по центру сцены) */
+    /* Блик меди по кольцу эмблемы: узкий тёплый сегмент, скользит как по фрезерованному металлу */
     .sheen { position: absolute; left: 52.1%; top: 47.5%; width: 43.4%; aspect-ratio: 1; transform: translate(-50%, -50%);
       border-radius: 50%; pointer-events: none; mix-blend-mode: overlay; opacity: .85;
       background:
         linear-gradient(115deg, transparent 46%, rgba(255,205,150,.85) 49.4%, rgba(255,238,212,.75) 50.2%, rgba(255,205,150,.5) 51%, transparent 54%) 50% 0 / 280% 100% no-repeat,
         linear-gradient(115deg, transparent 40%, rgba(220,130,70,.45) 50%, transparent 60%) 50% 0 / 240% 100% no-repeat; }
 
-    /* Треугольная сетка: canvas над фоном, рисует только левый нижний угол */
-    #mesh { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-
-    /* Портрет: сетку скрываем; ландшафт и десктоп — без изменений */
-    @media (max-aspect-ratio: 4/5), (max-width: 768px) and (orientation: portrait) {
-      #mesh { display: none; }
-    }
-    body.card-open #mesh { display: none; }
-
-    /* Портрет и узкие экраны: эмблема чуть меньше, кольцо с ровными тёмными полями сверху и снизу;
-       верх и низ баннера растворяются в фоне */
+    /* Портрет: верхняя и нижняя тёмные зоны вдвое ниже и мягче; эмблема чуть меньше, кольцо с ровными полями */
     @media (max-aspect-ratio: 4/5), (max-width: 768px) and (orientation: portrait) {
       .hero-art { width: 196vw;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-                mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%); }
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%); }
+      .hero-vignette { background: radial-gradient(ellipse 95% 88% at 50% 50%,
+        rgba(5,6,8,0) 62%, rgba(9,7,6,.14) 78%, rgba(12,8,5,.34) 90%, rgba(5,4,4,.6) 100%); }
     }
 
     #card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6vh 6vw; z-index: 3; }
@@ -96,7 +88,6 @@
     </div>
     <div class="hero-vignette" aria-hidden="true"></div>
   </main>
-  <canvas id="mesh" aria-hidden="true"></canvas>
 
   <section id="card" aria-labelledby="card-title">
     <div class="sheet">
@@ -114,8 +105,6 @@
     (function () {
       var splash = document.getElementById('splash');
       var card = document.getElementById('card');
-      var c = document.getElementById('mesh'), ctx = c.getContext('2d');
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function showCard() { location.hash = 'card'; }
       function showSplash() { history.replaceState(null, '', location.pathname); sync(); }
@@ -123,7 +112,6 @@
         var open = location.hash === '#card';
         card.classList.toggle('open', open);
         splash.style.display = open ? 'none' : 'block';
-        document.body.classList.toggle('card-open', open);
         if (open) { card.querySelector('a').focus(); } else { splash.focus(); }
       }
       window.addEventListener('hashchange', sync);
@@ -133,54 +121,7 @@
       });
       card.querySelector('[data-back]').addEventListener('click', showSplash);
       card.addEventListener('keydown', function (e) { if (e.code === 'Escape') showSplash(); });
-
-      /* Треугольная сетка: регулярная решётка 6×4 с мягкой детерминированной неровностью.
-         Расположена в левом нижнем углу (x 2–26 %, y 80–98 %), ниже кольца эмблемы; без отдельных точек и кластеров */
-      var COLS = 6, ROWS = 4, X0 = 0.02, X1 = 0.26, Y0 = 0.80, Y1 = 0.98;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0;
-      var seed = 23; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      var nodes = [], edges = [];
-      for (var j = 0; j < ROWS; j++) for (var i = 0; i < COLS; i++) {
-        nodes.push({ bx: X0 + (X1 - X0) * i / (COLS - 1), by: Y0 + (Y1 - Y0) * j / (ROWS - 1),
-                     jx: (rnd() - 0.5) * 0.012, jy: (rnd() - 0.5) * 0.012,
-                     f: 0.035 + rnd() * 0.03, p: rnd() * 6.28 });
-      }
-      function id(i, j) { return j * COLS + i; }
-      for (var jj = 0; jj < ROWS; jj++) for (var ii = 0; ii < COLS; ii++) {
-        if (ii + 1 < COLS) edges.push([id(ii, jj), id(ii + 1, jj)]);
-        if (jj + 1 < ROWS) edges.push([id(ii, jj), id(ii, jj + 1)]);
-        if (ii + 1 < COLS && jj + 1 < ROWS) {
-          // диагональ чередуется, чтобы треугольники выглядели естественно
-          if ((ii + jj) % 2 === 0) edges.push([id(ii, jj), id(ii + 1, jj + 1)]);
-          else edges.push([id(ii + 1, jj), id(ii, jj + 1)]);
-        }
-      }
-      function resize() {
-        W = c.width = Math.floor(innerWidth * dpr); H = c.height = Math.floor(innerHeight * dpr);
-        c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
-      }
-      function pos(n, t, amp) {
-        return { x: (n.bx + n.jx + Math.sin(t * n.f + n.p) * 0.005 * amp) * W,
-                 y: (n.by + n.jy + Math.cos(t * n.f * 0.8 + n.p) * 0.004 * amp) * H };
-      }
-      function draw(tms) {
-        if (getComputedStyle(c).display === 'none') return;   // на портрете и в визитке сетка не рисуется
-        ctx.clearRect(0, 0, W, H);
-        var t = tms / 1000, amp = reduce ? 0 : 1;
-        var p = nodes.map(function (n) { return pos(n, t, amp); });
-        ctx.lineWidth = 1 * dpr;
-        ctx.strokeStyle = 'rgba(255,106,0,0.34)';
-        ctx.beginPath();
-        edges.forEach(function (e) { ctx.moveTo(p[e[0]].x, p[e[0]].y); ctx.lineTo(p[e[1]].x, p[e[1]].y); });
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(217,130,69,0.9)';
-        p.forEach(function (q) { ctx.beginPath(); ctx.arc(q.x, q.y, 2 * dpr, 0, 6.283); ctx.fill(); });
-      }
-      function loop(t) { draw(t); requestAnimationFrame(loop); }
-      resize();
       sync();
-      window.addEventListener('resize', function () { resize(); if (reduce) draw(0); });
-      if (reduce) draw(0); else requestAnimationFrame(loop);
     })();
   </script>
 </body>
