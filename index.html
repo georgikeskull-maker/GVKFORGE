@@ -17,13 +17,18 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg-edge); color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
-    .stage { position: fixed; inset: 0; background: radial-gradient(ellipse 60% 60% at 50% 50%, var(--bg-mid) 0%, #0e141b 45%, var(--bg-edge) 100%); }
+    .stage { position: fixed; inset: 0; background: radial-gradient(ellipse 62% 62% at 50% 50%, #121921 0%, #0a0f14 42%, #050608 78%, #030405 100%); }
     #splash { position: fixed; inset: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
       cursor: pointer; outline: none; z-index: 1; }
     #splash:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
     #mesh { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
     .emblem-wrap { position: relative; width: min(62vmin, 640px); aspect-ratio: 1; z-index: 1; }
     .emblem-wrap img { width: 100%; height: 100%; display: block; }
+    /* Блик меди: скользит по эмблеме и буквам, маска — по альфа-каналу самой эмблемы (без копии баннера) */
+    .emblem-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 38%, rgba(255,226,190,.42) 50%, transparent 62%) 50% 0 / 260% 100% no-repeat;
+      mix-blend-mode: soft-light; -webkit-mask: url("assets/logo/gvkforge-round-logo.png") center / 100% 100% no-repeat;
+              mask: url("assets/logo/gvkforge-round-logo.png") center / 100% 100% no-repeat; }
     .blueprint { position: absolute; left: 50%; top: 50%; width: 118%; height: 118%; transform: translate(-50%, -50%); z-index: 0; pointer-events: none; }
     .blueprint path, .blueprint circle { fill: none; stroke: var(--copper); stroke-width: 1; opacity: .35; vector-effect: non-scaling-stroke; }
     .title { position: fixed; top: 4vh; left: 5vw; z-index: 2; margin: 0; font-size: clamp(.95rem, 1.5vw, 1.2rem); font-weight: 500;
@@ -45,6 +50,8 @@
     #card .legal strong { color: var(--text); }
     @media (prefers-reduced-motion: no-preference) {
       .emblem-wrap { animation: breathe 5.5s ease-in-out infinite; }
+      .emblem-wrap::after { animation: sheen 6s linear infinite; }
+      @keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
       @keyframes breathe { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(217,130,69,.22)); }
                            50%     { transform: scale(1.02); filter: drop-shadow(0 0 18px rgba(217,130,69,.40)); } }
       .blueprint path, .blueprint circle { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: trace 12s ease-in-out infinite alternate; }
@@ -76,7 +83,6 @@
   </main>
 
   <p class="title">Inseneeria eritellimusel</p>
-  <p class="details">GVKFORGE OÜ · reg. kood 17623024<br>Tallinn, Eesti · info@gvkforge.ee</p>
 
   <section id="card" aria-labelledby="card-title">
     <div class="sheet">
