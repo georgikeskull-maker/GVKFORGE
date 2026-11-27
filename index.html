@@ -24,11 +24,8 @@
     #mesh { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
     .emblem-wrap { position: relative; width: min(62vmin, 640px); aspect-ratio: 1; z-index: 1; }
     .emblem-wrap img { width: 100%; height: 100%; display: block; }
-    .blueprint { position: absolute; left: 50%; top: 50%; width: 118%; height: 118%; transform: translate(-50%, -50%); z-index: 0; pointer-events: none; }
-    .blueprint path, .blueprint circle { fill: none; stroke: var(--copper); stroke-width: 1; opacity: .35; vector-effect: non-scaling-stroke; }
     .title { position: fixed; top: 4vh; left: 5vw; z-index: 2; margin: 0; font-size: clamp(.95rem, 1.5vw, 1.2rem); font-weight: 500;
       letter-spacing: .08em; color: var(--text); opacity: .85; }
-    .details { position: fixed; right: 5vw; bottom: 4vh; z-index: 2; margin: 0; text-align: right; font-size: .85rem; line-height: 1.6; color: var(--muted); }
     #card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6vh 6vw; z-index: 3; }
     #card:target, #card.open { display: flex; }
     #card .sheet { width: min(640px, 100%); padding: 3rem 2.6rem; background: rgba(12,16,21,.82); border: 1px solid #243041;
@@ -47,12 +44,10 @@
       .emblem-wrap { animation: breathe 5.5s ease-in-out infinite; }
       @keyframes breathe { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(217,130,69,.22)); }
                            50%     { transform: scale(1.02); filter: drop-shadow(0 0 18px rgba(217,130,69,.40)); } }
-      .blueprint path, .blueprint circle { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: trace 12s ease-in-out infinite alternate; }
-      @keyframes trace { to { stroke-dashoffset: 0; } }
       #card.open .sheet, #card:target .sheet { animation: fadeUp .5s ease-out; }
       @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     }
-    @media (max-width: 640px) { .details { display: none; } .title { font-size: .9rem; } }
+    @media (max-width: 640px) { .title { font-size: .9rem; } }
   </style>
 </head>
 <body>
@@ -64,19 +59,12 @@
   <canvas id="mesh" aria-hidden="true"></canvas>
 
   <main id="splash" role="button" tabindex="0" aria-label="Ava visiitkaart">
-    <svg class="blueprint" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="96"/>
-      <circle cx="100" cy="100" r="74"/>
-      <circle cx="100" cy="100" r="52"/>
-      <path d="M4 100 H196 M100 4 V196 M26 26 L174 174 M174 26 L26 174"/>
-    </svg>
     <div class="emblem-wrap">
       <img src="assets/logo/gvkforge-round-logo.png" alt="GVKFORGE — medaljon" width="1196" height="1196" decoding="async">
     </div>
   </main>
 
   <p class="title">Inseneeria eritellimusel</p>
-  <p class="details">GVKFORGE OÜ · reg. kood 17623024<br>Tallinn, Eesti · info@gvkforge.ee</p>
 
   <section id="card" aria-labelledby="card-title">
     <div class="sheet">
@@ -117,7 +105,7 @@
       var c = document.getElementById('mesh'), ctx = c.getContext('2d');
       var nodes = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
       var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      for (var i = 0; i < 26; i++) nodes.push({ x: rnd(), y: rnd(), p: rnd() * 6.28, s: 0.6 + rnd() * 0.6 });
+      for (var i = 0; i < 20; i++) nodes.push({ x: rnd(), y: rnd(), p: rnd() * 6.28, s: 0.6 + rnd() * 0.6 });
       function resize() {
         W = c.width = Math.floor(innerWidth * dpr); H = c.height = Math.floor(innerHeight * dpr);
         c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
@@ -128,9 +116,9 @@
         var pts = nodes.map(function (n) {
           var dx = Math.sin(t / 1000 * 0.09 * n.s + n.p) * 0.012 * amp;
           var dy = Math.cos(t / 1000 * 0.07 * n.s + n.p) * 0.010 * amp;
-          return { x: (0.02 + n.x * 0.42 + dx) * W, y: (0.98 - n.y * 0.42 + dy) * H };
+          return { x: (0.004 + n.x * 0.24 + dx) * W, y: (0.98 - n.y * 0.40 + dy) * H };
         });
-        var maxD = Math.min(W, H) * 0.20;
+        var maxD = Math.min(W, H) * 0.17;
         ctx.lineWidth = dpr;
         for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++) {
           var dx2 = pts[a].x - pts[b].x, dy2 = pts[a].y - pts[b].y, d = Math.sqrt(dx2 * dx2 + dy2 * dy2);
