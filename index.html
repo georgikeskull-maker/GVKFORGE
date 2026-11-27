@@ -44,9 +44,16 @@
     /* Треугольная сетка: canvas над фоном, рисует только левый нижний угол */
     #mesh { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 
-    /* Портрет и узкие экраны: эмблема на всю ширину; верх и низ баннера растворяются в фоне */
-    @media (max-aspect-ratio: 4/5), (max-width: 768px) {
-      .hero-art { width: 212vw;
+    /* Портрет: сетку скрываем; ландшафт и десктоп — без изменений */
+    @media (max-aspect-ratio: 4/5), (max-width: 768px) and (orientation: portrait) {
+      #mesh { display: none; }
+    }
+    body.card-open #mesh { display: none; }
+
+    /* Портрет и узкие экраны: эмблема чуть меньше, кольцо с ровными тёмными полями сверху и снизу;
+       верх и низ баннера растворяются в фоне */
+    @media (max-aspect-ratio: 4/5), (max-width: 768px) and (orientation: portrait) {
+      .hero-art { width: 196vw;
         -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
                 mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%); }
     }
@@ -116,7 +123,7 @@
         var open = location.hash === '#card';
         card.classList.toggle('open', open);
         splash.style.display = open ? 'none' : 'block';
-        c.style.display = open ? 'none' : 'block';
+        document.body.classList.toggle('card-open', open);
         if (open) { card.querySelector('a').focus(); } else { splash.focus(); }
       }
       window.addEventListener('hashchange', sync);
@@ -157,6 +164,7 @@
                  y: (n.by + n.jy + Math.cos(t * n.f * 0.8 + n.p) * 0.004 * amp) * H };
       }
       function draw(tms) {
+        if (getComputedStyle(c).display === 'none') return;   // на портрете и в визитке сетка не рисуется
         ctx.clearRect(0, 0, W, H);
         var t = tms / 1000, amp = reduce ? 0 : 1;
         var p = nodes.map(function (n) { return pos(n, t, amp); });
