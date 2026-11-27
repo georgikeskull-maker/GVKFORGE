@@ -15,20 +15,26 @@
   <style>
     :root { --bg-edge: #06080a; --bg-mid: #151c24; --accent: #ff6a00; --copper: #d98245; --text: #e8ecf1; --muted: #8a94a3; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: var(--bg-edge); color: var(--text);
+    html, body { margin: 0; height: 100%; background: #050506; color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
-    .stage { position: fixed; inset: 0; background: radial-gradient(ellipse 62% 62% at 50% 50%, #121921 0%, #0a0f14 42%, #050608 78%, #030405 100%); }
-    #splash { position: fixed; inset: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; outline: none; z-index: 1; }
-    #splash:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
-    #mesh { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-    .emblem-wrap { position: relative; width: min(62vmin, 640px); aspect-ratio: 1; z-index: 1; }
-    .emblem-wrap img { width: 100%; height: 100%; display: block; }
-    /* Блик меди: скользит по эмблеме и буквам, маска — по альфа-каналу самой эмблемы (без копии баннера) */
-    .emblem-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(115deg, transparent 38%, rgba(255,226,190,.42) 50%, transparent 62%) 50% 0 / 260% 100% no-repeat;
-      mix-blend-mode: soft-light; -webkit-mask: url("assets/logo/gvkforge-round-logo.png") center / 100% 100% no-repeat;
-              mask: url("assets/logo/gvkforge-round-logo.png") center / 100% 100% no-repeat; }
+
+    /* Сплэш: полноэкранный баннер без рамки и без вырезания логотипа */
+    #splash { position: fixed; inset: 0; min-height: 100vh; min-height: 100dvh; overflow: hidden; cursor: pointer; outline: none; z-index: 1; }
+    #splash:focus, #splash:focus-visible { outline: none; box-shadow: none; }
+    /* Сцена с пропорцией исходника 3840:2143; эмблема чуть крупнее экрана (cover) */
+    .hero-art { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: max(106vw, calc(100dvh * 1.7917 * 1.06)); aspect-ratio: 3840 / 2143; }
+    .hero-art img { width: 100%; height: 100%; display: block; }
+    /* Виньетка: тёмная медь по краям, глубокий графит в центре */
+    .hero-vignette { position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 70% 70% at 50% 47%, rgba(5,6,8,0) 45%, rgba(20,11,6,.55) 78%, rgba(12,6,3,.92) 100%); }
+    /* Блик меди по эмблеме: круг по центру кольца баннера (центр ≈ 52,1 % × 47,5 %, радиус ≈ 21,7 % ширины) */
+    .sheen { position: absolute; left: 52.1%; top: 47.5%; width: 43.4%; aspect-ratio: 1; transform: translate(-50%, -50%);
+      border-radius: 50%; pointer-events: none; mix-blend-mode: soft-light;
+      background: linear-gradient(115deg, transparent 38%, rgba(255,226,190,.55) 50%, transparent 62%) 50% 0 / 260% 100% no-repeat; }
+    /* Треугольники / сетка в левом нижнем углу — над баннером */
+    #mesh { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
     #card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6vh 6vw; z-index: 3; }
     #card:target, #card.open { display: flex; }
     #card .sheet { width: min(640px, 100%); padding: 3rem 2.6rem; background: rgba(12,16,21,.82); border: 1px solid #243041;
@@ -43,12 +49,13 @@
     .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     #card .legal { margin: 0; padding-top: 1.2rem; border-top: 1px solid #1f2a36; color: var(--muted); font-size: .9rem; line-height: 1.7; }
     #card .legal strong { color: var(--text); }
+
     @media (prefers-reduced-motion: no-preference) {
-      .emblem-wrap { animation: breathe 5.5s ease-in-out infinite; }
-      .emblem-wrap::after { animation: sheen 6s linear infinite; }
+      .hero-art { animation: breathe 5.5s ease-in-out infinite; }
+      @keyframes breathe { 0%,100% { transform: translate(-50%, -50%) scale(1); }
+                           50%     { transform: translate(-50%, -50%) scale(1.012); } }
+      .sheen { animation: sheen 6s linear infinite; }
       @keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
-      @keyframes breathe { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(217,130,69,.22)); }
-                           50%     { transform: scale(1.02); filter: drop-shadow(0 0 18px rgba(217,130,69,.40)); } }
       #card.open .sheet, #card:target .sheet { animation: fadeUp .5s ease-out; }
       @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     }
@@ -59,15 +66,15 @@
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P9LDCH98" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
 
-  <div class="stage" aria-hidden="true"></div>
   <canvas id="mesh" aria-hidden="true"></canvas>
 
   <main id="splash" role="button" tabindex="0" aria-label="Ava visiitkaart">
-    <div class="emblem-wrap">
-      <img src="assets/logo/gvkforge-round-logo.png" alt="GVKFORGE — medaljon" width="1196" height="1196" decoding="async">
+    <div class="hero-art">
+      <img src="assets/banner/gvkforge-banner-4k.png" alt="GVKFORGE — medaljon" decoding="async" fetchpriority="high">
+      <div class="sheen" aria-hidden="true"></div>
     </div>
+    <div class="hero-vignette" aria-hidden="true"></div>
   </main>
-
 
   <section id="card" aria-labelledby="card-title">
     <div class="sheet">
@@ -92,7 +99,7 @@
       function sync() {
         var open = location.hash === '#card';
         card.classList.toggle('open', open);
-        splash.style.display = open ? 'none' : 'flex';
+        splash.style.display = open ? 'none' : 'block';
         if (open) { card.querySelector('a').focus(); } else { splash.focus(); }
       }
       window.addEventListener('hashchange', sync);
