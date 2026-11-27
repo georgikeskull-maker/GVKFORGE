@@ -46,10 +46,12 @@
       /* фон над и под кольцом — не чёрный, а тёмно-сланцевый, переходит плавно к краю */
       #splash { background: linear-gradient(to bottom, #151c24 0%, #111820 22%, #0e141b 50%, #111820 78%, #151c24 100%); }
       .hero-art { width: 196vw;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
-                mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%); }
-      .hero-vignette { background: radial-gradient(ellipse 95% 88% at 50% 50%,
-        rgba(14,20,27,0) 62%, rgba(14,20,27,.18) 78%, rgba(14,20,27,.34) 90%, rgba(12,16,22,.5) 100%); }
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 95%, transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 95%, transparent 100%); }
+      /* тёмные зоны сверху и снизу укорочены вдвое, переход плавный: от сланцевого фона к центру */
+      .hero-vignette { background: linear-gradient(to bottom,
+        rgba(14,20,27,.42) 0%, rgba(14,20,27,.2) 2.5%, rgba(14,20,27,.06) 5%, rgba(14,20,27,0) 8%,
+        rgba(14,20,27,0) 92%, rgba(14,20,27,.06) 95%, rgba(14,20,27,.2) 97.5%, rgba(14,20,27,.42) 100%); }
     }
 
     /* Компактная альбомная ориентация (телефон лёжа): кольцо ≈ 78 % высоты экрана, целиком в кадре с полями сверху и снизу */
