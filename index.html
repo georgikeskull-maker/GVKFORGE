@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GVKFORGE — инженерия под заказ</title>
+  <meta name="description" content="3D-проектирование, реверс-инжиниринг, 3D-печать на заказ, мелкосерийная механика. Таллин, Эстония.">
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-P9LDCH98');</script>
+  <!-- End Google Tag Manager -->
+  <style>
+    :root { --bg: #0b0d10; --accent: #ff6a00; --copper: #c87533; --text: #e8ecf1; --muted: #8a94a3; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+    /* Hero: полный экран, баннер без искажений */
+    .hero { position: relative; min-height: 100vh; min-height: 100dvh; width: 100%; overflow: hidden; background: var(--bg); }
+    .hero img.banner { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero .overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,13,16,.10), rgba(11,13,16,.78)); }
+
+    /* Дрейф нижней левой части (сетка и узлы в растре баннера): копия угла со смещением */
+    .mesh { position: absolute; left: 0; bottom: 0; width: 40%; height: 60%; pointer-events: none;
+      background-image: url("assets/banner/gvkforge-banner.jpg"); background-size: cover; background-position: 0% 100%;
+      -webkit-mask-image: radial-gradient(ellipse at 0% 100%, #000 45%, transparent 75%);
+              mask-image: radial-gradient(ellipse at 0% 100%, #000 45%, transparent 75%);
+      opacity: .55; mix-blend-mode: screen; }
+
+    /* Мягкое медное свечение в фокусе эмблемы (центр эмблемы в баннере ≈ 52% / 47%) */
+    .glow { position: absolute; left: 52%; top: 47%; width: 46vmin; height: 46vmin; transform: translate(-50%, -50%);
+      border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, rgba(255,106,0,.22), rgba(200,117,51,.08) 55%, transparent 70%); }
+
+    /* Чертёжные линии за эмблемой: прорисовка */
+    .blueprint { position: absolute; left: 52%; top: 47%; width: 70vmin; height: 70vmin; transform: translate(-50%, -50%);
+      pointer-events: none; opacity: .35; }
+    .blueprint path, .blueprint circle { fill: none; stroke: var(--copper); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+    .hero .content { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 0 6vw 9vh; }
+    .hero h1 { margin: 0 0 .4em; font-size: clamp(2rem, 4.5vw, 4.5rem); font-weight: 700; letter-spacing: .02em; }
+    .hero p { margin: 0; max-width: 46ch; font-size: clamp(1rem, 1.4vw, 1.35rem); }
+    .cta { display: inline-block; margin-top: 2rem; padding: .9rem 1.6rem; background: var(--accent);
+      color: #0b0d10; font-weight: 700; text-decoration: none; border-radius: 4px; width: max-content; }
+
+    /* Превью эмблемы */
+    .emblem { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 6rem 6vw; }
+    .emblem img { width: min(360px, 70vw); height: auto; border-radius: 50%; }
+    .emblem p { margin: 0; color: var(--muted); }
+
+    footer { border-top: 1px solid #1d2229; padding: 2.5rem 6vw; color: var(--muted); font-size: .95rem; line-height: 1.6; }
+    footer strong { color: var(--text); }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* Движение: только если пользователь не просил меньше движения */
+    @media (prefers-reduced-motion: no-preference) {
+      .mesh { animation: drift 14s ease-in-out infinite alternate; }
+      @keyframes drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(10px,-6px,0); } }
+      .glow { animation: breathe 5.5s ease-in-out infinite; }
+      @keyframes breathe { 0%,100% { transform: translate(-50%,-50%) scale(1); opacity: .85; }
+                           50%     { transform: translate(-50%,-50%) scale(1.02); opacity: 1; } }
+      .emblem img { animation: pulse 5.5s ease-in-out infinite;
+                    filter: drop-shadow(0 0 0 rgba(200,117,51,0)); }
+      @keyframes pulse { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(200,117,51,.25)); }
+                         50%     { transform: scale(1.02); filter: drop-shadow(0 0 14px rgba(200,117,51,.45)); } }
+      .blueprint path, .blueprint circle { stroke-dasharray: 1000; stroke-dashoffset: 1000;
+                                           animation: trace 9s ease-in-out infinite alternate; }
+      @keyframes trace { to { stroke-dashoffset: 0; } }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P9LDCH98" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <section class="hero" aria-label="GVKFORGE">
+    <img class="banner" src="assets/banner/gvkforge-banner.jpg" alt="GVKFORGE — медная эмблема на графитовом фоне" decoding="async" fetchpriority="high">
+    <div class="mesh" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <svg class="blueprint" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="48"/>
+      <circle cx="50" cy="50" r="36"/>
+      <path d="M2 50 H98 M50 2 V98 M14 14 L86 86 M86 14 L14 86"/>
+    </svg>
+    <div class="overlay"></div>
+    <div class="content">
+      <h1>Инженерия под заказ</h1>
+      <p>От замера до готовой детали: 3D-проектирование, реверс-инжиниринг, 3D-печать и мелкосерийная механика.</p>
+      <a class="cta" href="mailto:info@gvkforge.ee">Обсудить задачу</a>
+    </div>
+  </section>
+
+  <section class="emblem" aria-label="Эмблема">
+    <img src="assets/logo/gvkforge-round-logo.png" alt="Эмблема GVKFORGE" width="360" height="360">
+    <p>Сроки и предоплата согласуются после уточнения задачи.</p>
+  </section>
+
+  <footer>
+    <strong>GVK Forge OÜ</strong> · рег. код 17094008<br>
+    Tallinn, Eesti · <a href="mailto:info@gvkforge.ee">info@gvkforge.ee</a> · <a href="https://gvkforge.ee">gvkforge.ee</a>
+  </footer>
+</body>
+</html>
