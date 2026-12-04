@@ -40,7 +40,7 @@
     .glint { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     /* Пульсация узлов сетки справа: каждая точка — отдельный мягкий ореол, своя задержка и период (независимо).
        Только opacity/transform (GPU); без рамок: радиальный градиент угасает до 0 у края. Уважается prefers-reduced-motion. */
-    .node { position: absolute; width: 1.6%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+    .node { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: 1.6%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
       background: radial-gradient(circle, rgba(255,246,214,1) 0%, rgba(255,205,120,.9) 14%, rgba(255,150,60,.5) 34%, rgba(255,110,30,.18) 56%, rgba(255,110,30,0) 72%);
       mix-blend-mode: screen; opacity: .2; animation: nodePulse var(--dur, 5s) ease-in-out var(--delay, 0s) infinite; }
     @keyframes nodePulse {
@@ -55,7 +55,12 @@
 
     @media (max-aspect-ratio: 4/5), (max-width: 768px) and (orientation: portrait) {
       #splash { background: linear-gradient(to bottom, #151c24 0%, #111820 22%, #0e141b 50%, #111820 78%, #151c24 100%); }
-      .scene { width: 196vw; }
+      /* Портрет: сцена — холст 1200×2600 (пропорции телефона), на всю высоту экрана; кольцо ≈ 92 % ширины */
+      .scene { width: max(100vw, calc(100dvh * 0.461538)); aspect-ratio: 1200 / 2600;
+        background: url(assets/scene/bg-portrait.jpg) center / 100% 100% no-repeat; }
+      .scene .bg { display: none; }
+      .glint-frame { left: 49.95%; top: 48.72%; width: 93.93%; }
+      .node { left: calc(var(--x) * 195.92% - 47.96%); top: calc(var(--y) * 50.88% + 24.54%); width: 3.2%; }
     }
 
     #card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6vh 6vw; z-index: 3; }
@@ -81,21 +86,21 @@
   <main id="splash" role="button" tabindex="0" aria-label="Ava visiitkaart">
     <div class="scene">
       <img class="bg" src="assets/scene/bg-source-clean.jpg" alt="GVKFORGE — medaljon" decoding="async" fetchpriority="high">
-      <span class="node" style="left:86.82%;top:44.15%;--dur:2.9s;--delay:-0.0s" aria-hidden="true"></span>
-      <span class="node" style="left:90.83%;top:19.39%;--dur:3.51s;--delay:-1.37s" aria-hidden="true"></span>
-      <span class="node" style="left:90.23%;top:33.46%;--dur:4.12s;--delay:-2.74s" aria-hidden="true"></span>
-      <span class="node" style="left:71.64%;top:11.20%;--dur:4.73s;--delay:-4.11s" aria-hidden="true"></span>
-      <span class="node" style="left:95.65%;top:26.10%;--dur:5.34s;--delay:-5.48s" aria-hidden="true"></span>
-      <span class="node" style="left:94.40%;top:5.23%;--dur:5.95s;--delay:-0.35s" aria-hidden="true"></span>
-      <span class="node" style="left:86.22%;top:5.69%;--dur:6.56s;--delay:-1.72s" aria-hidden="true"></span>
-      <span class="node" style="left:79.40%;top:5.55%;--dur:2.97s;--delay:-3.09s" aria-hidden="true"></span>
-      <span class="node" style="left:79.69%;top:23.92%;--dur:3.58s;--delay:-4.46s" aria-hidden="true"></span>
-      <span class="node" style="left:84.53%;top:29.94%;--dur:4.19s;--delay:-5.83s" aria-hidden="true"></span>
-      <span class="node" style="left:77.55%;top:14.11%;--dur:4.8s;--delay:-0.7s" aria-hidden="true"></span>
-      <span class="node" style="left:82.89%;top:13.19%;--dur:5.41s;--delay:-2.07s" aria-hidden="true"></span>
-      <span class="node" style="left:65.91%;top:5.46%;--dur:6.02s;--delay:-3.44s" aria-hidden="true"></span>
-      <span class="node" style="left:98.12%;top:13.47%;--dur:6.63s;--delay:-4.81s" aria-hidden="true"></span>
-      <span class="node" style="left:99.95%;top:31.88%;--dur:3.04s;--delay:-6.18s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.8682;--y:0.4415;--dur:2.9s;--delay:-0.0s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.9083;--y:0.1939;--dur:3.51s;--delay:-1.37s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.9023;--y:0.3346;--dur:4.12s;--delay:-2.74s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.7164;--y:0.1120;--dur:4.73s;--delay:-4.11s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.9565;--y:0.2610;--dur:5.34s;--delay:-5.48s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.9440;--y:0.0523;--dur:5.95s;--delay:-0.35s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.8622;--y:0.0569;--dur:6.56s;--delay:-1.72s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.7940;--y:0.0555;--dur:2.97s;--delay:-3.09s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.7969;--y:0.2392;--dur:3.58s;--delay:-4.46s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.8453;--y:0.2994;--dur:4.19s;--delay:-5.83s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.7755;--y:0.1411;--dur:4.8s;--delay:-0.7s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.8289;--y:0.1319;--dur:5.41s;--delay:-2.07s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.6591;--y:0.0546;--dur:6.02s;--delay:-3.44s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.9812;--y:0.1347;--dur:6.63s;--delay:-4.81s" aria-hidden="true"></span>
+      <span class="node" style="--x:0.9995;--y:0.3188;--dur:3.04s;--delay:-6.18s" aria-hidden="true"></span>
       <div class="fx glint-frame" aria-hidden="true"><img class="glint" src="assets/scene/glint_hot.png" alt=""></div>
     </div>
   </main>
